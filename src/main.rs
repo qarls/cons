@@ -1,7 +1,6 @@
 // No clap this time!
 // Let's take a file input today!
-use std::env;
-use std::fs;
+use std::{env, fs, cmp};
 
 #[derive(Debug)]
 struct BaseCount {
@@ -12,22 +11,15 @@ struct BaseCount {
 }
 
 impl BaseCount {
-    fn max_base (self) -> char {
-        let mut max = self.a;
-        let mut base = 'A';
-        if self.c > self.max {
-            max = self.c;
-            base = 'C';
-        }
-        if self.g > self.max {
-            max = self.g;
-            base = 'G';
-        }
-        if self.t > self.max {
-            max = self.t;
-            base = 'G';
-        }
-        return base;
+    fn max_base (&self) -> char {
+        let mut max = self.a.max(self.c).max(self.g).max(self.t);
+        let mut base: char;
+        match max {
+            self.a => base = 'A',
+            self.c => base = 'C',
+            self.g => base = 'G',
+            self.t => base = 'T',
+            _ => panic!("Unexpected max base match.")
     }
 }
 
