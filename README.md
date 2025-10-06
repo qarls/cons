@@ -7,9 +7,7 @@ When several consensus strings are available, they are alphabetically prioritize
 - Solution for Rosalind's [Consensus and Profile](https://rosalind.info/problems/cons/).
 - For more solutions, see [Qarl's Rosalind Solutions](https://github.com/qarls/rosalind_bioinformatics_solutions-rs)
 
-Uses clap.rs.
-
-# Usage
+## Usage
 
 ```
 COMMAND <FILE>
@@ -17,6 +15,7 @@ COMMAND <FILE>
 
 - FILE: Take input file of Rosalind Fasta Datasets of same length.
 
-# Updates and Comments
-
-## [DATE]
+## Comments
+### [2025-10-06]
+- It's intuitive sense but it didn't occur to me '\\n' was considered a single character.
+- Five attempts.
