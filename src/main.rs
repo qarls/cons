@@ -1,6 +1,6 @@
 // No clap this time!
 // Let's take a file input today!
-use std::{env, fs, cmp};
+use std::{cmp, env, fs};
 
 #[derive(Debug)]
 struct BaseCount {
@@ -11,66 +11,74 @@ struct BaseCount {
 }
 
 impl BaseCount {
-    fn max_base (&self) -> char {
-        let mut max = self.a.max(self.c).max(self.g).max(self.t);
-        let mut base: char;
-        match max {
-            self.a => base = 'A',
-            self.c => base = 'C',
-            self.g => base = 'G',
-            self.t => base = 'T',
-            _ => panic!("Unexpected max base match.")
+    fn max_base(&self) -> char {
+        let Self { a, c, g, t } = self;
+        let max = cmp::max(&a, cmp::max(&c, cmp::max(&g, &t)));
+        let base = if *max == a {
+            'A'
+        } else if *max == c {
+            'C'
+        } else if *max == g {
+            'G'
+        } else if *max == t {
+            'T'
+        } else {
+            panic!("Unexpected max base match.")
+        };
+        base
     }
 }
 
 fn main() {
     let args: Vec<String> = env::args().collect();
     let file_path = args[1].clone();
-    let contents = fs::read_to_string(file_path).unwrap();
-    let lines = contents.lines();
-    let strands = lines.filter(|x| !x.starts_with('>'));
+    let input = fs::read_to_string(file_path).unwrap();
 
-    // Count length of first strand
-    let strand_len = strands.clone().next().unwrap().len();
-    let mut counts: Vec<BaseCount> = Vec::with_capacity(strand_len);
+    let mut strands = Vec::new();
+    {
+        let iter: Vec<&str> = input.split('>').collect();
+        // This separates the DNA strings into the ID and its strands.
+        // 0 index is an empty item due to split.
+        for i in 1..iter.len() {
+            let (_, strand) = iter[i].split_once("\n").unwrap();
+            strands.push(strand);
+        }
+    }
+
+    let strand_len = strands.get(0).unwrap().len();
+    let mut pa = String::from("A:");
+    let mut pc = String::from("C:");
+    let mut pg = String::from("G:");
+    let mut pt = String::from("T:");
+    let mut consensus = String::new();
 
     // Count by column then by row
-    for i in 0..strand_len {
+    'newline: for i in 0..strand_len {
         let mut count = BaseCount {
             a: 0,
             c: 0,
             g: 0,
             t: 0,
         };
-        // Recall Strands is an iterator over items of &[str]
-        // as_bytes() allows us to index over ASCII (single bytes)
-        // 
-        // Due to this being string slice, clones should not be expensive(?)
-        for strand in strands.clone() { 
+        // Strands is an iterator over items of &[str]
+        for strand in strands.clone() {
             match strand.chars().nth(i).unwrap() {
                 'A' => count.a += 1,
                 'C' => count.c += 1,
                 'G' => count.g += 1,
                 'T' => count.t += 1,
+                // Apparently Rust considers \n as a single character.
+                // This should be more performant than cloning the string without \n.
+                '\n' => continue 'newline,
                 _ => panic!("Invalid character read, not of: 'ATCG'"),
             }
-            println!
         }
-        counts.push(count);
+        consensus = format!("{}{}", consensus, count.max_base());
+        pa = format!("{} {}", pa, count.a);
+        pc = format!("{} {}", pc, count.c);
+        pg = format!("{} {}", pg, count.g);
+        pt = format!("{} {}", pt, count.t);
     }
-
-    let output {
-        let mut consensus = String::new();
-        for count in counts {
-            consensus = format!("{} {}", consensus, max_base);
-        }
-
-        let mut profile_a = String::from("A:");
-        let mut profile_c = String::from("C:");
-        let mut profile_g = String::from("G:");
-        let mut profile_t = String::from("T:");
-        for count in counts {
-            
-        }
-    }
+    let output = format!("{}\n{}\n{}\n{}\n{}", consensus, pa, pc, pg, pt);
+    println!("{}", output);
 }
